@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add / Edit Student</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f8; margin:0; padding:0; }
+        h1 { text-align:center; padding:20px; background:#2c3e50; color:white; margin:0;}
+        .container { width:95%; max-width:600px; margin:50px auto; background:white; padding:20px; border-radius:6px; box-shadow:0 0 10px rgba(0,0,0,0.1);}
+        .form-container { display:flex; flex-direction:column; gap:10px; }
+        .form-container input { padding:8px; border-radius:4px; border:1px solid #ccc; }
+        .form-container button { padding:10px; border:none; border-radius:4px; background:#27ae60; color:white; cursor:pointer; }
+        .form-container button:hover { background:#219150; }
+        .back-btn { margin-top:10px; text-decoration:none; color:#fff; background:#34495e; padding:8px 12px; border-radius:4px; display:inline-block; }
+        .back-btn:hover { background:#2c3e50; }
+        input[readonly] { background:#eee; }
+    </style>
+</head>
+<body>
+
+<h1 id="formTitle">Add Student</h1>
+
+<div class="container">
+    <div class="form-container">
+        <input type="text" id="name" placeholder="Student Name">
+        <input type="text" id="mobile" placeholder="Mobile No">
+        <input type="number" id="cet" placeholder="CET Score">
+        <input type="text" id="interest" placeholder="Area of Interest">
+        <button onclick="saveStudent()">Save</button>
+        <a href="index.html" class="back-btn">Back to List</a>
+    </div>
+</div>
+
+<script>
+    let students = JSON.parse(localStorage.getItem('students')) || [];
+    let editIndex = localStorage.getItem('editIndex');
+
+    if(editIndex !== null) {
+        editIndex = parseInt(editIndex);
+        document.getElementById('formTitle').innerText = "Edit Student";
+        const student = students[editIndex];
+        document.getElementById('name').value = student.name;
+        document.getElementById('mobile').value = student.mobile;
+        document.getElementById('mobile').setAttribute('readonly', true);
+        document.getElementById('cet').value = student.cet;
+        document.getElementById('interest').value = student.interest;
+    }
+
+    function saveStudent() {
+        const name = document.getElementById('name').value.trim();
+        const mobile = document.getElementById('mobile').value.trim();
+        const cet = document.getElementById('cet').value.trim();
+        const interest = document.getElementById('interest').value.trim();
+
+        if(!name || !mobile || !cet || !interest) {
+            alert("Please fill all fields");
+            return;
+        }
+
+        if(editIndex !== null) {
+            // Update existing student
+            students[editIndex].name = name;
+            students[editIndex].cet = parseInt(cet);
+            students[editIndex].interest = interest;
+            localStorage.removeItem('editIndex');
+        } else {
+            // Add new student
+            students.push({ name, mobile, cet: parseInt(cet), interest });
+        }
+
+        localStorage.setItem('students', JSON.stringify(students));
+        window.location.href = "index.html";
+    }
+</script>
+
+</body>
+</html>

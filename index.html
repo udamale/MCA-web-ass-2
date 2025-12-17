@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student CET Marks</title>
+<style>
+    body { font-family: Arial, sans-serif; background:#f4f6f8; margin:0; padding:0; }
+    h1 { text-align:center; padding:20px; background:#2c3e50; color:white; margin:0;}
+    .container { width:95%; max-width:1000px; margin:30px auto; background:white; padding:20px; border-radius:6px; box-shadow:0 0 10px rgba(0,0,0,0.1);}
+    .search-box { margin-bottom:15px; text-align:right; }
+    .search-box input { padding:8px; width:250px; border-radius:4px; border:1px solid #ccc; }
+    table { width:100%; border-collapse: collapse; margin-top:15px; }
+    thead { background:#34495e; color:white; }
+    th, td { padding:12px; text-align:center; border:1px solid #ddd; }
+    tr:nth-child(even){background:#f2f2f2;}
+    tr:hover{background:#eaf2f8;}
+    th{text-transform:uppercase;}
+    .action-btn { padding:5px 10px; border:none; border-radius:4px; cursor:pointer; color:white; margin:2px;}
+    .delete-btn { background:#e74c3c; }
+    .delete-btn:hover { background:#c0392b; }
+    .edit-btn { background:#f39c12; }
+    .edit-btn:hover { background:#d68910; }
+    .add-btn { background:#27ae60; padding:8px 15px; margin-bottom:10px; color:white; border:none; border-radius:4px; cursor:pointer; }
+    .add-btn:hover { background:#219150; }
+    .form-container { display:none; margin-bottom:20px; gap:10px; flex-wrap:wrap; }
+    .form-container input { padding:8px; border-radius:4px; border:1px solid #ccc; flex:1; }
+    .form-container button { padding:8px 15px; border-radius:4px; border:none; background:#27ae60; color:white; cursor:pointer; }
+    .form-container button:hover { background:#219150; }
+    input[readonly] { background:#eee; }
+</style>
+</head>
+<body>
+
+<h1>Student CET Marks Information</h1>
+
+<div class="container">
+
+    <button class="add-btn" onclick="toggleForm()">Add Student</button>
+
+    <div class="form-container" id="addForm">
+        <input type="text" id="name" placeholder="Student Name">
+        <input type="text" id="mobile" placeholder="Mobile No">
+        <input type="number" id="cet" placeholder="CET Score">
+        <input type="text" id="interest" placeholder="Area of Interest">
+        <button onclick="addOrUpdateStudent()">Save</button>
+    </div>
+
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search by Student Name..." onkeyup="searchByName()">
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Roll No</th>
+                <th>Student Name</th>
+                <th>Mobile No</th>
+                <th>CET Score</th>
+                <th>Area of Interest</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="studentTable"></tbody>
+    </table>
+
+</div>
+
+<script>
+    let students = [
+        { name: "Amit Sharma", mobile: "9876543210", cet: 92, interest: "Engineering" },
+        { name: "Priya Patil", mobile: "9123456780", cet: 88, interest: "Medical" },
+        { name: "Rahul Verma", mobile: "9988776655", cet: 85, interest: "Computer Science" },
+        { name: "Sneha Kulkarni", mobile: "9871234560", cet: 90, interest: "Data Science" },
+        { name: "Karan Mehta", mobile: "9090909090", cet: 78, interest: "Mechanical" },
+        { name: "Neha Singh", mobile: "9112233445", cet: 95, interest: "AI & ML" },
+        { name: "Rohit Deshmukh", mobile: "9001122334", cet: 82, interest: "Civil Engineering" },
+        { name: "Anjali Joshi", mobile: "9887766554", cet: 89, interest: "Electronics" },
+        { name: "Vikas Rao", mobile: "9776655443", cet: 80, interest: "IT" },
+        { name: "Pooja Nair", mobile: "9665544332", cet: 91, interest: "Software Development" }
+    ];
+
+    let editIndex = null;
+
+    const tableBody = document.getElementById("studentTable");
+    const addForm = document.getElementById("addForm");
+
+    function displayStudents(data) {
+        tableBody.innerHTML = "";
+        data.forEach((student, index) => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${student.name}</td>
+                <td>${student.mobile}</td>
+                <td>${student.cet}</td>
+                <td>${student.interest}</td>
+                <td>
+                    <button class="action-btn edit-btn" onclick="editStudent(${index})">Edit</button>
+                    <button class="action-btn delete-btn" onclick="deleteStudent(${index})">Delete</button>
+                </td>
+            `;
+            tableBody.appendChild(row);
+        });
+    }
+
+    displayStudents(students);
+
+    function toggleForm() {
+        addForm.style.display = addForm.style.display === 'flex' ? 'none' : 'flex';
+    }
+
+    function addOrUpdateStudent() {
+        const name = document.getElementById('name').value.trim();
+        const mobile = document.getElementById('mobile').value.trim();
+        const cet = document.getElementById('cet').value.trim();
+        const interest = document.getElementById('interest').value.trim();
+
+        if(!name || !mobile || !cet || !interest) {
+            alert("Please fill all fields");
+            return;
+        }
+
+        if(editIndex !== null) {
+            // Update
+            students[editIndex].name = name;
+            students[editIndex].cet = parseInt(cet);
+            students[editIndex].interest = interest;
+            editIndex = null;
+            document.getElementById('mobile').removeAttribute('readonly');
+        } else {
+            // Add new
+            students.push({ name, mobile, cet: parseInt(cet), interest });
+        }
+
+        displayStudents(students);
+        clearForm();
+        addForm.style.display = 'none';
+    }
+
+    function clearForm() {
+        document.getElementById('name').value = "";
+        document.getElementById('mobile').value = "";
+        document.getElementById('cet').value = "";
+        document.getElementById('interest').value = "";
+    }
+
+    function deleteStudent(index) {
+        if(confirm("Are you sure you want to delete this record?")) {
+            students.splice(index, 1);
+            displayStudents(students);
+        }
+    }
+
+    function editStudent(index) {
+        const student = students[index];
+        document.getElementById('name').value = student.name;
+        document.getElementById('mobile').value = student.mobile;
+        document.getElementById('mobile').setAttribute('readonly', true);
+        document.getElementById('cet').value = student.cet;
+        document.getElementById('interest').value = student.interest;
+        editIndex = index;
+        addForm.style.display = 'flex';
+    }
+
+    function searchByName() {
+        const input = document.getElementById("searchInput").value.toLowerCase();
+        const filtered = students.filter(student =>
+            student.name.toLowerCase().includes(input)
+        );
+        displayStudents(filtered);
+    }
+</script>
+
+</body>
+</html>
